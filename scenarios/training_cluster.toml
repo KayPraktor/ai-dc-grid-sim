@@ -1,0 +1,57 @@
+# One hour of a 50,000-GPU campus running one large synchronous training job
+# plus a small inference fleet, on a moderately strong grid connection.
+
+[simulation]
+name = "training-cluster-50k"
+duration_s = 3600
+dt_s = 0.1
+seed = 42
+
+[cluster]
+num_gpus = 50000
+gpu_tdp_w = 1000        # B200-class accelerator
+idle_fraction = 0.15
+server_overhead = 0.35
+
+[[workload.training]]
+share = 0.85
+iteration_s = 2.0
+compute_fraction = 0.7
+compute_power = 0.95
+comm_power = 0.40
+checkpoint_every_s = 900
+checkpoint_duration_s = 40
+failures_at_s = [2280]   # a hardware fault crashes the job at 38 min
+restart_s = 180
+
+[[workload.inference]]
+share = 0.15
+mean_util = 0.55
+volatility = 0.08
+
+[facility]
+ambient_c = 30
+cooling_tau_s = 120
+
+[grid]
+short_circuit_mva = 1500
+x_over_r = 8
+ramp_limit_mw_per_min = 10
+voltage_step_limit_pct = 1.0
+
+[tariff]
+energy_usd_per_mwh = 80
+demand_usd_per_kw_month = 15
+
+# ---- mitigation options compared by `dcgrid compare` ----
+[mitigation.gpu_smoothing]
+floor_fraction = 0.70     # GPUs never drop below 70% TDP while the job runs
+ramp_up_per_s = 0.5
+ramp_down_per_s = 0.05
+
+[mitigation.battery]
+power_mw = 60
+energy_mwh = 30
+ramp_limit_mw_per_s = 0.15    # ~9 MW/min, inside the 10 MW/min grid limit
+smoothing_tau_s = 20
+recharge_gain = 0.01

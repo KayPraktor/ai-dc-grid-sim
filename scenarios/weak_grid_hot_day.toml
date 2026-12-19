@@ -1,0 +1,41 @@
+# Same campus on a weak rural grid connection during a heat wave.
+# A lower short-circuit capacity makes every MW step move the voltage more.
+
+[simulation]
+name = "weak-grid-hot-day"
+duration_s = 3600
+dt_s = 0.1
+seed = 7
+
+[cluster]
+num_gpus = 50000
+gpu_tdp_w = 1000
+
+[[workload.training]]
+share = 0.95
+iteration_s = 1.5
+compute_fraction = 0.65
+comm_power = 0.35
+checkpoint_every_s = 600
+checkpoint_duration_s = 60
+failures_at_s = [1500, 2900]
+
+[facility]
+ambient_c = 42          # chillers lose efficiency on a hot day
+
+[grid]
+short_circuit_mva = 500
+x_over_r = 5
+ramp_limit_mw_per_min = 5
+voltage_step_limit_pct = 3.0
+
+[mitigation.gpu_smoothing]
+floor_fraction = 0.65
+ramp_up_per_s = 0.3
+ramp_down_per_s = 0.03
+
+[mitigation.battery]
+power_mw = 70
+energy_mwh = 35
+ramp_limit_mw_per_s = 0.08
+smoothing_tau_s = 30
